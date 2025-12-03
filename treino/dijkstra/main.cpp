@@ -1,0 +1,93 @@
+#include <stdio.h>
+#include <iostream>
+#include <vector>
+using namespace std;
+
+#define MAX_G 1000000
+#define INF 999
+
+vector<vector<pair<int, int>>> g(MAX_G);
+vector<int> dist(MAX_G, INF);
+vector<int> parent(MAX_G, INF);
+vector<bool> visited(MAX_G, false);
+
+int getNearest(int graphSize){
+    int minValue = INF;
+    int minIndex = -1;
+
+    printf("getNearest()\n");
+    for(int i = 0; i < graphSize; i++){
+        if(visited[i]) continue;
+
+        printf("i = %d, dist[i] = %d, minValue = %d\n", i, dist[i], minValue);
+
+        if(minValue > dist[i]){
+            minValue = dist[i];
+            minIndex = i;
+        }
+    }
+
+    return minIndex;
+}
+
+void dijkstra(int start, int graphSize){
+    dist[start] = 0;
+    parent[start] = -1;
+    
+    for(int i = 0; i < graphSize; i++){
+        int nearest = getNearest(graphSize);
+
+        if(nearest == -1) break;
+
+        visited[nearest] = true;
+
+        printf("===================\n%d\n", i);
+        for(auto &edge : g[nearest]){
+            int adj = edge.first;
+            int weight = edge.second;
+
+            int newDistance = dist[nearest] + weight;
+
+            printf(
+                "nearest = %d\n adj = %d\n weight = %d\n dist[nearest] = %d\n newDistance = %d\n  dist[adj] = %d\n\n",
+                nearest, adj, weight,dist[nearest], newDistance,  dist[adj]
+            );
+
+            if(newDistance < dist[adj]){
+                printf("atualizando distancia ate nodo %d = %d\n", adj, newDistance);
+                dist[adj] = newDistance;
+                parent[adj] = nearest;
+            }
+        }
+    }
+}
+
+
+int main(int argc, char** argv){
+    int in, n,  out;
+
+    cin >> in >> n >> out;
+
+    
+    cout << "in,n,out\n";
+    cout << in << "," << n << ","<< out << "," << '\n';
+
+    for(int i = 0; i < n; i++){
+        int a, b, c;
+        cin >> a >> b >> c;
+        cout << a << "=>" << b << "(" << c << ")" << '\n';
+
+        g[a].push_back({b, c});
+
+    }
+
+    dijkstra(in, n);
+
+    for(int i = 0; i < n; i++){
+        printf("dist[%d] = %d\n", i, dist[i]);
+    }
+
+    // display(n); 
+
+    return 0;
+}
