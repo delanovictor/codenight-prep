@@ -1,6 +1,8 @@
 #include <stdio.h>
 #include <iostream>
 #include <vector>
+#include <algorithm>
+
 using namespace std;
 
 #define MAX_G 1000000
@@ -41,7 +43,8 @@ void dijkstra(int start, int graphSize){
 
         visited[nearest] = true;
 
-        printf("===================\n%d\n", i);
+        printf("%d is the nearest\n",nearest);
+        printf("===================\n");
         for(auto &edge : g[nearest]){
             int adj = edge.first;
             int weight = edge.second;
@@ -63,14 +66,29 @@ void dijkstra(int start, int graphSize){
 }
 
 
+vector<int> reconstructPath(int start, int end) {
+    vector<int> path;
+
+    if (dist[end] == INF)
+        return path;
+
+    for (int v = end; v != -1; v = parent[v]) {
+        path.push_back(v);
+    }
+
+    reverse(path.begin(), path.end());
+    return path;
+}
+
 int main(int argc, char** argv){
-    int in, n,  out;
+    int in, out, n;
 
-    cin >> in >> n >> out;
+    int maxNode = 0;
 
+    cin >> in >> out >> n;
     
-    cout << "in,n,out\n";
-    cout << in << "," << n << ","<< out << "," << '\n';
+    cout << "in,out,n\n";
+    cout << in << "," << out << "," << n << "," << '\n';
 
     for(int i = 0; i < n; i++){
         int a, b, c;
@@ -79,12 +97,27 @@ int main(int argc, char** argv){
 
         g[a].push_back({b, c});
 
+        maxNode = max(maxNode, max(a, b));
     }
 
-    dijkstra(in, n);
+    printf("Graph has %d nodes\n", maxNode);
 
-    for(int i = 0; i < n; i++){
+    int graphSize = maxNode + 1;
+
+    dijkstra(in, graphSize);
+
+    for(int i = 0; i < graphSize; i++){
         printf("dist[%d] = %d\n", i, dist[i]);
+    }
+
+    vector<int> path = reconstructPath(in, out);
+
+    cout << "Path from " << in << " to " << out << ": ";
+
+    if (path.empty()) cout << "No path.\n";
+    else {
+        for (int v : path) cout << v << " ";
+        cout << '\n';
     }
 
     // display(n); 
